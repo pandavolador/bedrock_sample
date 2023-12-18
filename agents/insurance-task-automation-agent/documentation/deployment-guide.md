@@ -5,6 +5,7 @@
 - [Pre-Deployment](#pre-deployment)
 - [Create Knowledge Base](#create-knowledge-base)
 - [Create Agent](#create-agent)
+- [Testing and Validation](#testing-and-validation)
 
 ## Pre-Deployment
 
@@ -115,7 +116,7 @@ Knowledge Bases for Amazon Bedrock leverage Retrieval Augmented Generation (RAG)
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i. Under **Provide knowledge base details**, enter a _Knowledge base name_ and optional _Description_, leaving all other default settings.
 
 ```sh 
-Description: Use this knowledge base to access insurance claims data, including incident type/severity, number of vehicles, relationship to insured, claim amounts, number of witnesses, status, pending documents
+Description: Use this knowledge base to access information on claim amounts, general insurance and accident-related questions, repair estimates, and required claim documents
 ```
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ii. Under **Set up data source**, enter a _Data source name_ then choose _Browse S3_ and select the knowledge base data source S3 bucket you deployed in the preceding deployment step (e.g., \<YOUR-STACK-NAME>-bedrock-kb).
@@ -186,19 +187,19 @@ The agent in this sample solution will use an Anthropic Claude V2 foundation mod
 ```
 You are an agent designed to help with processing insurance claims and managing pending paper work
 ```
-&nbsp;&nbsp;&nbsp;c. Add the following three action groups then select **Next**:
+&nbsp;&nbsp;&nbsp;iii. Add the following three action groups then select **Next**:
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;**1. create-claim:**
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;**Action group 1 - create-claim:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i. Description:
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a. Description:
 
 ```
 Use this action group to create an insurance claim 
 ```
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ii. Under **Select Lambda function**, choose _\<YOUR-STACK-NAME>-CreateClaimFunction_.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;b. Under **Select Lambda function**, choose _\<YOUR-STACK-NAME>-CreateClaimFunction_.
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iii. Under **Select API schema**, choose _Browse S3_, pick the bucket created during the preceding deployment step (e.g, \<YOUR-STACK-NAME>-customer-resources), then select _agent/api-schema/create_claim.json_:
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c. Under **Select API schema**, choose _Browse S3_, pick the bucket created during the preceding deployment step (e.g, \<YOUR-STACK-NAME>-customer-resources), then select _agent/api-schema/create_claim.json_:
 
 <p align="center">
   <img src="../design/ag-configuration.png" width="85%" height="85%">
@@ -207,47 +208,45 @@ Use this action group to create an insurance claim
   <em>Figure 5: Action Group Configuration</em>
 </p>
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;**2. gather-evidence:**
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;**Action group 2 - gather-evidence:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i. Description:
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a. Description:
 ```
 Use this action group to gather evidence for Open status insurance claims with pending documents. Return the documentUploadUrl to the requestor    
 ```
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ii. Under **Select Lambda function**, choose _\<YOUR-STACK-NAME>-GatherEvidenceFunction_.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;b. Under **Select Lambda function**, choose _\<YOUR-STACK-NAME>-GatherEvidenceFunction_.
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iii. Under **Select API schema**, choose _Browse S3_, pick the bucket created during the preceding deployment step, then select _agent/api-schema/gather_evidence.json_.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c. Under **Select API schema**, choose _Browse S3_, pick the bucket created during the preceding deployment step, then select _agent/api-schema/gather_evidence.json_.
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;**3. send-reminder:**
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;**Action group 3 - send-reminder:**
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i. Description:
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a. Description:
 ```
 Use this action group to check claim status, identify missing or pending documents, and send reminders to policy holders   
 ```
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ii. Under **Select Lambda function**, choose _\<YOUR-STACK-NAME>-SendReminderFunction_.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;b. Under **Select Lambda function**, choose _\<YOUR-STACK-NAME>-SendReminderFunction_.
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;iii. Under **Select API schema**, choose _Browse S3_, pick the bucket created during the preceding deployment step, then select _agent/api-schema/send_reminder.json_.
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c. Under **Select API schema**, choose _Browse S3_, pick the bucket created during the preceding deployment step, then select _agent/api-schema/send_reminder.json_.
 
-&nbsp;&nbsp;&nbsp;d. Add Knowledge base:
+&nbsp;&nbsp;&nbsp;iv. Add Knowledge base:
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;i. Under **Select knowledge base**, select the knowledge base you created in the preceding deployment step (e.g., claims-knowledge-base).
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a. Under **Select knowledge base**, select the knowledge base you created in the preceding deployment step (e.g., claims-knowledge-base).
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ii. Under **Knowledge base instructions for Agent**, enter the following then select **Next**:
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;b. Under **Knowledge base instructions for Agent**, enter the following then select **Next**:
 ```
 Use this knowledge base to access information on claim amounts, general insurance questions, repair estimates, and required claim documents 
 ```
 
-Your knowledge base configuration should resemble the below:
-
 <p align="center">
-  <img src="../design/agent-kb-configuration.png" width="95%" height="95%">
+  <img src="../design/agent-kb-configuration.png" width="85%" height="85%">
 </p>
 <p align="center">
   <em>Figure 6: Agent Knowledge Base Configuration</em>
 </p>
 
-&nbsp;&nbsp;&nbsp;e. Verify your configuration settings then select **Create agent**. 
+&nbsp;&nbsp;&nbsp;v. Verify your configuration settings then select **Create agent**. 
 
 Once your agent is created, you will see a green "created successfully" banner. Remain on the Agent Console and continue to Testing and Validation.
 
